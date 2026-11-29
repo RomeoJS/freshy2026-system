@@ -1335,10 +1335,10 @@
             <select id="print-score-scope" onchange="updatePrintScorePreviewInfo()"
               class="w-full input-dark p-3 rounded-xl text-sm text-white font-semibold border border-[#5478FF]/40 focus:border-[#FFDE42] focus:outline-none">
               <option value="overall">🏆 ใบสรุปคะแนนรวมจากรอบทั้งหมด (Official All-Rounds Summary)</option>
-              <option value="pre_summary">📊 ใบคะแนนรวม 3 รอบคัดเลือก (ห้องดำ 25 + Grand 50 + Popular 50 • คัด TOP 5)</option>
+              <option value="pre_summary">📊 ใบคะแนนรวมรอบคัดเลือก (ห้องดำ 25 + Grand 50 + Popular Vote • คัด TOP 5)</option>
               <option value="blackroom">1️⃣ ใบคะแนนรอบที่ 1: รอบห้องดำ (4 เกณฑ์ เต็ม 25 • ก.1–ก.5)</option>
               <option value="grand">2️⃣ ใบคะแนนรอบที่ 2: Grand Opening (4 เกณฑ์ เต็ม 50 • ก.1–ก.5)</option>
-              <option value="popular">3️⃣ ใบคะแนนรอบที่ 3: Popular Vote (คะแนนความนิยม เต็ม 50 • ก.1–ก.5)</option>
+              <option value="popular">3️⃣ ใบคะแนนรอบที่ 3: Popular Vote (3 ช่อง: ออนไลน์ / รอบแรก / รอบสอง)</option>
               <option value="theme">🎭 ใบคะแนนรอบชุดธีม (4 เกณฑ์ เต็ม 50 • แยก Miss / Mister / LGBTQ+)</option>
               <option value="speed">4️⃣ ใบคะแนนรอบที่ 4: TOP 5 Speed (4 เกณฑ์ เต็ม 50 • ก.1–ก.5)</option>
               <option value="qa">5️⃣ ใบคะแนนรอบที่ 5: TOP 3 ตอบคำถามชี้ขาด (6 เกณฑ์ เต็ม 100 • ก.1–ก.5)</option>
@@ -4554,14 +4554,14 @@
           desc = 'พิมพ์ <b>ใบสรุปคะแนนรวมจากรอบทั้งหมด</b> (ตารางตัดสิน TOP 3 / TOP 5 แยกประเภท + ตารางสรุปคะแนนรวมทุกรอบของผู้เข้าประกวดทั้งหมด) พร้อมช่องลงนามกรรมการ 5 ท่าน';
         } else if (scope === 'pre_summary') {
           pages = catPageCount;
-          desc = `พิมพ์ <b>ใบคะแนนรวม 3 รอบคัดเลือก (ห้องดำ + Grand Opening + Popular Vote = เต็ม 125)</b> จำนวน <b>${pages} ชุด</b> พร้อมตารางคะแนนรายรอบและตารางกรรมการ ก.1–ก.5`;
-        } else if (scope === 'blackroom' || scope === 'grand' || scope === 'popular') {
+          desc = `พิมพ์ <b>ใบคะแนนรวมรอบคัดเลือก (ห้องดำ 25 + Grand Opening 50 = เต็ม 75 • พร้อมคะแนน Popular Vote)</b> จำนวน <b>${pages} ชุด</b>`;
+        } else if (scope === 'blackroom' || scope === 'grand') {
           pages = catPageCount;
-          let rName = '';
-          if (scope === 'blackroom') rName = 'รอบที่ 1: รอบห้องดำ (เต็ม 25)';
-          else if (scope === 'grand') rName = 'รอบที่ 2: Grand Opening (เต็ม 50)';
-          else rName = 'รอบที่ 3: Popular Vote (เต็ม 50)';
+          const rName = scope === 'blackroom' ? 'รอบที่ 1: รอบห้องดำ (เต็ม 25)' : 'รอบที่ 2: Grand Opening (เต็ม 50)';
           desc = `พิมพ์ <b>ใบคะแนน${rName}</b> จำนวน <b>${pages} ชุด</b> แยกตารางเกณฑ์ย่อย (÷5) และตารางอ้างอิงกรรมการ ก.1–ก.5`;
+        } else if (scope === 'popular') {
+          pages = catPageCount;
+          desc = `พิมพ์ <b>ใบคะแนนรอบที่ 3: Popular Vote (3 ช่อง: ออนไลน์ + รอบแรก + รอบสอง)</b> จำนวน <b>${pages} ชุด</b> พร้อมผลผู้ชนะ Popular Vote และสิทธิ์ TOP 5`;
         } else if (scope === 'theme') {
           pages = themePageCount;
           desc = `พิมพ์ <b>ใบคะแนนรอบชุดธีม (เต็ม 50 • แยก 3 หมวด: Miss / Mister / LGBTQ+)</b> จำนวน <b>${pages} ชุด</b> พร้อมตารางเกณฑ์ย่อย 4 ข้อ (÷5) และตารางอ้างอิงกรรมการ ก.1–ก.5`;
@@ -4623,6 +4623,27 @@
           if (numA !== numB) return numA - numB;
           return (a.id || '').localeCompare(b.id || '');
         });
+
+        const getPopularVoteDataForPrint = (c) => {
+          const rec = (allScores || []).find(s => s.contestant_id === c.id && s.round_id === 'popular' && (s.judge_id === 'admin' || s.judge_id === 'admin2' || s.judge_id === 'staff'))
+            || (allScores || []).find(s => s.contestant_id === c.id && s.round_id === 'popular');
+          if (rec) {
+            const c1 = rec.score_c1 || 0;
+            const c2 = rec.score_c2 || 0;
+            const c3 = rec.score_c3 || 0;
+            const total = rec.total_score || (c1 + c2 + c3);
+            return { c1, c2, c3, total };
+          }
+          const sumPop = summaryData?.categories?.[c.category]?.find(x => x.id === c.id)?.rounds?.popular;
+          if (sumPop) {
+            const c1 = sumPop.score_c1 || 0;
+            const c2 = sumPop.score_c2 || 0;
+            const c3 = sumPop.score_c3 || 0;
+            const total = sumPop.total || (c1 + c2 + c3);
+            return { c1, c2, c3, total };
+          }
+          return { c1: 0, c2: 0, c3: 0, total: 0 };
+        };
 
         const getThemeCategoryGroups = () => {
           if (category === 'split_categories') {
@@ -4750,6 +4771,133 @@
             statusTitle: 'รางวัลเกียรติยศ'
           }
         };
+
+        // 0) สร้างหน้าใบคะแนนรอบ Popular Vote (3 ช่อง: ออนไลน์ / รอบแรก / รอบสอง • ไม่จำกัดคะแนน)
+        function buildPopularVoteSheet(contestants, groupBadge, showCatCol) {
+          const isCompact = (contestants || []).length > 10;
+          const computed = (contestants || []).map(c => {
+            const pop = getPopularVoteDataForPrint(c);
+            return { c, ...pop };
+          });
+
+          computed.sort((a, b) => {
+            if (showCatCol) {
+              const ordA = categoryOrder[a.c.category] || 99;
+              const ordB = categoryOrder[b.c.category] || 99;
+              if (ordA !== ordB && a.total === 0 && b.total === 0) return ordA - ordB;
+            }
+            if (b.total !== a.total) return b.total - a.total;
+            return (a.c.id || '').localeCompare(b.c.id || '', undefined, { numeric: true });
+          });
+
+          const idxColW = 5;
+          const idColW = 7;
+          const catColW = showCatCol ? 10 : 0;
+          const chanColW = 11.5;
+          const totalColW = 13;
+          const statusColW = 17.5;
+          const nameColW = Number((100 - idxColW - idColW - catColW - (3 * chanColW) - totalColW - statusColW).toFixed(1));
+
+          const t1Filled = computed.length > 0 ? computed.map((item, idx) => {
+            const { c, c1, c2, c3, total } = item;
+            const isResigned = c.status === 'resigned';
+            const hasScore = total > 0;
+            const isOverallWinner = hasScore && summaryData?.popularWinner?.id === c.id;
+            const isCategoryLeader = hasScore && summaryData?.popularCategoryLeaders?.[c.category]?.id === c.id;
+            const isTop5Pop = !isResigned && hasScore && top5Map.get(c.id)?.isPopularFastTrack;
+            const rawName = c.name || '';
+            const nick = (c.nickname && !rawName.includes(c.nickname)) ? ` (${c.nickname})` : '';
+            const catLabel = c.categoryName || CATEGORIES[c.category] || c.category || '';
+
+            let statusText = '-';
+            if (isResigned) {
+              statusText = 'สละสิทธิ์';
+            } else if (isOverallWinner) {
+              statusText = `👑 Winner Popular ${catLabel}${isTop5Pop ? ' • ⚡ TOP 5' : ''}`;
+            } else if (isCategoryLeader) {
+              statusText = `⭐ Top Vote (${catLabel})${isTop5Pop ? ' • ⚡ TOP 5' : ''}`;
+            } else if (isTop5Pop) {
+              statusText = '⚡ TOP 5 (Popular)';
+            } else if (hasScore) {
+              statusText = `อันดับ ${idx + 1}`;
+            }
+
+            return `
+              <tr class="${isOverallWinner || isCategoryLeader ? 'row-winner' : ''}">
+                <td class="bold">${idx + 1}</td>
+                <td class="col-id">${escapePrintHtml(c.id)}</td>
+                <td class="text-left bold">${escapePrintHtml(rawName + nick)}</td>
+                ${showCatCol ? `<td class="cat-mini">${escapePrintHtml(catLabel)}</td>` : ''}
+                <td>${hasScore || c1 > 0 ? c1.toLocaleString() : '-'}</td>
+                <td>${hasScore || c2 > 0 ? c2.toLocaleString() : '-'}</td>
+                <td>${hasScore || c3 > 0 ? c3.toLocaleString() : '-'}</td>
+                <td class="col-final">${hasScore ? total.toLocaleString() : '-'}</td>
+                <td class="col-award">${escapePrintHtml(statusText)}</td>
+              </tr>
+            `;
+          }).join('') : `<tr><td colspan="${8 + (showCatCol ? 1 : 0)}" style="padding:14px; color:#666;">ยังไม่มีข้อมูลผู้เข้าประกวด</td></tr>`;
+
+          const blankSource = getByIdOrder(contestants);
+          const listForBlank = blankSource.length > 0 ? blankSource : Array.from({ length: 6 }, (_, i) => ({ id: `#${i + 1}`, name: '', category: '' }));
+
+          const t1BlankNames = listForBlank.map(c => {
+            const rawName = c.name || '';
+            const nick = (c.nickname && !rawName.includes(c.nickname)) ? ` (${c.nickname})` : '';
+            const catLabel = c.categoryName || CATEGORIES[c.category] || c.category || '';
+            return `
+              <tr class="row-blank">
+                <td></td>
+                <td class="col-id">${escapePrintHtml(c.id)}</td>
+                <td class="text-left bold">${escapePrintHtml(rawName + nick)}</td>
+                ${showCatCol ? `<td class="cat-mini">${escapePrintHtml(catLabel)}</td>` : ''}
+                <td></td><td></td><td></td><td class="col-final"></td><td></td>
+              </tr>
+            `;
+          }).join('');
+
+          const blankAllCount = Math.max(6, listForBlank.length);
+          const t1BlankAll = Array.from({ length: blankAllCount }, () => `
+            <tr class="row-blank">
+              <td></td><td></td><td class="text-left"></td>
+              ${showCatCol ? '<td></td>' : ''}
+              <td></td><td></td><td></td><td class="col-final"></td><td></td>
+            </tr>
+          `).join('');
+
+          return {
+            title: `ใบสรุปคะแนนรอบที่ 3: Popular Vote — ${groupBadge}`,
+            badgeHtml: `<span class="cat-pill">รอบที่ 3: Popular Vote</span><span class="cat-pill cat-pill-sub">${escapePrintHtml(groupBadge)}</span>`,
+            subFilled: 'รายงานผลคะแนนโหวตอย่างเป็นทางการ (3 ช่อง: ออนไลน์ / รอบแรก / รอบสอง • ไม่จำกัดคะแนน)',
+            subBlank: 'แบบฟอร์มบันทึกคะแนน Popular Vote — ใบคะแนนเปล่าสำหรับกรอกด้วยมือ (3 ช่อง: ออนไลน์ / รอบแรก / รอบสอง)',
+            bodyHtml: `
+              <div class="formula-box">
+                <strong>วิธีนับคะแนน Popular Vote (รางวัลพิเศษแยกต่างหาก • ไม่จำกัดเพดานคะแนน):</strong>
+                รวมคะแนนโหวตทั้ง 3 ช่อง ได้แก่ <strong>1. ออนไลน์</strong> + <strong>2. รอบแรก</strong> + <strong>3. รอบสอง</strong> (บันทึกโดยแอดมิน/สตาฟ)
+                — อันดับ 1 รวมสูงสุดคว้ารางวัล <strong>Winner Popular</strong> และอันดับ 1 ของแต่ละประเภทผ่านเข้ารอบ <strong>TOP 5 อัตโนมัติ</strong>
+              </div>
+
+              <div class="section-heading">ตารางคะแนน Popular Vote แยกตาม 3 ช่องทาง (ออนไลน์ • รอบแรก • รอบสอง)</div>
+              <table class="${isCompact ? 'table-compact' : ''}">
+                <thead>
+                  <tr>
+                    <th style="width:${idxColW}%;">อันดับ</th>
+                    <th style="width:${idColW}%;">รหัส</th>
+                    <th style="width:${nameColW}%;" class="text-left">ชื่อ - นามสกุล</th>
+                    ${showCatCol ? `<th style="width:${catColW}%;">หมวด</th>` : ''}
+                    <th style="width:${chanColW}%;">1. ออนไลน์<div class="th-sub">(Online)</div></th>
+                    <th style="width:${chanColW}%;">2. รอบแรก<div class="th-sub">(รอบที่ 1)</div></th>
+                    <th style="width:${chanColW}%;">3. รอบสอง<div class="th-sub">(รอบที่ 2)</div></th>
+                    <th style="width:${totalColW}%;" class="th-final">รวมสุทธิ<div class="th-sub">(คะแนน)</div></th>
+                    <th style="width:${statusColW}%;">ผลการคัดเลือก</th>
+                  </tr>
+                </thead>
+                <tbody data-mode="filled" class="${safeMode !== 'filled' ? 'hidden' : ''}">${t1Filled}</tbody>
+                <tbody data-mode="blank_names" class="${safeMode !== 'blank_names' ? 'hidden' : ''}">${t1BlankNames}</tbody>
+                <tbody data-mode="blank_all" class="${safeMode !== 'blank_all' ? 'hidden' : ''}">${t1BlankAll}</tbody>
+              </table>
+            `
+          };
+        }
 
         // 1) สร้างหน้าใบคะแนนรายรอบ (blackroom / grand / speed / qa)
         function buildSingleRoundSheet(roundId, contestants, groupBadge, showCatCol, groupCatKey = '') {
@@ -4993,26 +5141,23 @@
           };
         }
 
-        // 2) สร้างหน้าใบคะแนนรวม 3 รอบคัดเลือก (ห้องดำ 25 + Grand 50 + Popular 50 = 125)
+        // 2) สร้างหน้าใบคะแนนรวมรอบคัดเลือก (ห้องดำ 25 + Grand 50 = 75 • พร้อมคะแนน Popular Vote)
         function buildPreSummarySheet(contestants, groupBadge, showCatCol) {
           const isCompact = (contestants || []).length > 10;
           const computed = (contestants || []).map(c => {
             let blackSum = 0;
             let grandSum = 0;
-            let popularSum = 0;
             const jCombined = {};
             judges.forEach(jId => {
               const rB = getMainRoundRecord(jId, c.id, 'blackroom', c.category);
               const rG = getMainRoundRecord(jId, c.id, 'grand', c.category);
-              const rP = getMainRoundRecord(jId, c.id, 'popular', c.category);
               const bVal = rB ? (rB.total_score || 0) : null;
               const gVal = rG ? (rG.total_score || 0) : null;
-              const pVal = rP ? (rP.total_score || 0) : null;
               if (bVal !== null) blackSum += bVal;
               if (gVal !== null) grandSum += gVal;
-              if (pVal !== null) popularSum += pVal;
-              jCombined[jId] = (bVal !== null || gVal !== null || pVal !== null) ? ((bVal || 0) + (gVal || 0) + (pVal || 0)) : null;
+              jCombined[jId] = (bVal !== null || gVal !== null) ? ((bVal || 0) + (gVal || 0)) : null;
             });
+            const popularSum = getPopularVoteDataForPrint(c).total;
             const preTotal = blackSum + grandSum;
             return {
               c,
@@ -5021,7 +5166,6 @@
               grandSum,
               grandAvg: Number((grandSum / 5).toFixed(2)),
               popularSum,
-              popularAvg: Number((popularSum / 5).toFixed(2)),
               preTotal,
               preAvg: Number((preTotal / 5).toFixed(2)),
               jCombined
@@ -5031,7 +5175,7 @@
           computed.sort((a, b) => b.preTotal !== a.preTotal ? b.preTotal - a.preTotal : (a.c.id || '').localeCompare(b.c.id || ''));
 
           const t1Filled = computed.map((item, idx) => {
-            const { c, blackSum, blackAvg, grandSum, grandAvg, popularSum, popularAvg, preTotal, preAvg } = item;
+            const { c, blackSum, blackAvg, grandSum, grandAvg, popularSum, preTotal, preAvg } = item;
             const hasScore = preTotal > 0;
             const top5Entry = top5Map.get(c.id);
             const isTop5 = top5IdSet.has(c.id);
@@ -5046,7 +5190,7 @@
                 ${showCatCol ? `<td class="cat-mini">${escapePrintHtml(catLabel)}</td>` : ''}
                 <td>${formatAvgCell(blackSum > 0, blackAvg, blackSum)}</td>
                 <td>${formatAvgCell(grandSum > 0, grandAvg, grandSum)}</td>
-                <td>${formatAvgCell(popularSum > 0, popularAvg, popularSum)}</td>
+                <td>${popularSum > 0 ? `<div class="bold">${popularSum.toLocaleString()}</div><div class="cell-sub">(โหวต)</div>` : '-'}</td>
                 <td class="bold">${hasScore ? preTotal : '-'}</td>
                 <td class="col-final">${hasScore ? preAvg.toFixed(2) : '-'}</td>
                 <td class="col-award">${isTop5 ? (top5Entry?.isPopularFastTrack ? '❤️ TOP 5 (Popular)' : '👑 ผ่าน TOP 5') : '-'}</td>
@@ -5112,18 +5256,18 @@
           `).join('');
 
           return {
-            title: `ใบคะแนนรวม 3 รอบคัดเลือก — ${groupBadge}`,
-            badgeHtml: `<span class="cat-pill">สรุปรวม 3 รอบคัดเลือก (คัด TOP 5)</span><span class="cat-pill cat-pill-sub">${escapePrintHtml(groupBadge)}</span>`,
-            subFilled: 'สรุปคะแนนสะสมรอบห้องดำ (25) + Grand Opening (50) + Popular Vote (50) • กรรมการ 5 ท่าน เต็ม 625 (เฉลี่ยสุทธิเต็ม 125)',
-            subBlank: 'แบบฟอร์มใบคะแนนรวม 3 รอบคัดเลือก — ใบคะแนนเปล่าสำหรับกรอกด้วยมือ (เต็ม 125 คะแนน)',
+            title: `ใบคะแนนรวมรอบคัดเลือก — ${groupBadge}`,
+            badgeHtml: `<span class="cat-pill">สรุปรวมรอบคัดเลือก (คัด TOP 5)</span><span class="cat-pill cat-pill-sub">${escapePrintHtml(groupBadge)}</span>`,
+            subFilled: 'สรุปคะแนนสะสมรอบห้องดำ (25) + Grand Opening (50) • กรรมการ 5 ท่าน เต็ม 375 (เฉลี่ยสุทธิเต็ม 75) พร้อมคะแนน Popular Vote',
+            subBlank: 'แบบฟอร์มใบคะแนนรวมรอบคัดเลือก — ใบคะแนนเปล่าสำหรับกรอกด้วยมือ (เต็ม 75 คะแนน)',
             bodyHtml: `
               <div class="formula-box">
-                <strong>วิธีคำนวณคะแนนสะสม 3 รอบคัดเลือก (คัดเข้า TOP 5):</strong>
-                นำคะแนนรอบที่ 1 <strong>รอบห้องดำ</strong> (เต็ม 25/ก., รวม 5 ก. เต็ม 125) บวกกับรอบที่ 2 <strong>Grand Opening</strong> (เต็ม 50/ก., รวม 5 ก. เต็ม 250) บวกกับรอบที่ 3 <strong>Popular Vote</strong> (เต็ม 50/ก., รวม 5 ก. เต็ม 250)
-                = <strong>คะแนนสะสมรวม 625 คะแนน (เฉลี่ยสุทธิ ÷ 5 เต็ม 125 คะแนน)</strong>
+                <strong>วิธีคำนวณคะแนนรอบคัดเลือก (คัดเข้า TOP 5 • เกณฑ์ 4+1):</strong>
+                นำคะแนนรอบที่ 1 <strong>รอบห้องดำ</strong> (เต็ม 25/ก., รวม 5 ก. เต็ม 125) บวกกับรอบที่ 2 <strong>Grand Opening</strong> (เต็ม 50/ก., รวม 5 ก. เต็ม 250)
+                = <strong>คะแนนสะสมรวม 375 คะแนน (เฉลี่ยสุทธิ ÷ 5 เต็ม 75 คะแนน)</strong> คัด 4 อันดับแรก + อันดับ 1 <strong>Popular Vote</strong> ของแต่ละประเภทเข้ารอบ TOP 5 อัตโนมัติ
               </div>
 
-              <div class="section-heading">1. ตารางสรุปคะแนนรวม 3 รอบคัดเลือก (ห้องดำ + Grand Opening + Popular Vote)</div>
+              <div class="section-heading">1. ตารางสรุปคะแนนรอบคัดเลือก (ห้องดำ + Grand Opening • พร้อมคะแนน Popular Vote)</div>
               <table class="${isCompact ? 'table-compact' : ''}">
                 <thead>
                   <tr>
@@ -5133,9 +5277,9 @@
                     ${showCatCol ? '<th style="width:7.5%;">หมวด</th>' : ''}
                     <th style="width:11%;">1. ห้องดำ<div class="th-sub">(เฉลี่ย 25 / ดิบ 125)</div></th>
                     <th style="width:11%;">2. Grand<div class="th-sub">(เฉลี่ย 50 / ดิบ 250)</div></th>
-                    <th style="width:11%;">3. Popular<div class="th-sub">(เฉลี่ย 50 / ดิบ 250)</div></th>
-                    <th style="width:9%;">รวม 3 รอบ<div class="th-sub">(เต็ม 625)</div></th>
-                    <th style="width:8.5%;" class="th-final">เฉลี่ยสุทธิ<div class="th-sub">(เต็ม 125)</div></th>
+                    <th style="width:11%;">3. Popular<div class="th-sub">(คะแนนโหวต)</div></th>
+                    <th style="width:9%;">รวม 2 รอบ<div class="th-sub">(เต็ม 375)</div></th>
+                    <th style="width:8.5%;" class="th-final">เฉลี่ยสุทธิ<div class="th-sub">(เต็ม 75)</div></th>
                     <th style="width:11.5%;">สถานะ</th>
                   </tr>
                 </thead>
@@ -5144,7 +5288,7 @@
                 <tbody data-mode="blank_all" class="${safeMode !== 'blank_all' ? 'hidden' : ''}">${t1BlankAll}</tbody>
               </table>
 
-              <div class="section-heading">2. ตารางอ้างอิงคะแนนรวม 3 รอบคัดเลือกแยกตามกรรมการ 5 ท่าน (ก.1–ก.5 แต่ละท่านเต็ม 125 คะแนน)</div>
+              <div class="section-heading">2. ตารางอ้างอิงคะแนนรวม 2 รอบคัดเลือกแยกตามกรรมการ 5 ท่าน (ก.1–ก.5 แต่ละท่านเต็ม 75 คะแนน)</div>
               <table class="${isCompact ? 'table-compact' : ''}">
                 <thead>
                   <tr>
@@ -5152,13 +5296,13 @@
                     <th style="width:7%;">รหัส</th>
                     <th style="width:${showCatCol ? 24 : 33}%;" class="text-left">ชื่อ - นามสกุล</th>
                     ${showCatCol ? '<th style="width:9%;">หมวด</th>' : ''}
-                    <th style="width:7.5%;">ก.1<div class="th-sub">(125)</div></th>
-                    <th style="width:7.5%;">ก.2<div class="th-sub">(125)</div></th>
-                    <th style="width:7.5%;">ก.3<div class="th-sub">(125)</div></th>
-                    <th style="width:7.5%;">ก.4<div class="th-sub">(125)</div></th>
-                    <th style="width:7.5%;">ก.5<div class="th-sub">(125)</div></th>
-                    <th style="width:9%;">รวม 5 ก.<div class="th-sub">(เต็ม 625)</div></th>
-                    <th style="width:8.5%;" class="th-final">เฉลี่ยสุทธิ<div class="th-sub">(เต็ม 125)</div></th>
+                    <th style="width:7.5%;">ก.1<div class="th-sub">(75)</div></th>
+                    <th style="width:7.5%;">ก.2<div class="th-sub">(75)</div></th>
+                    <th style="width:7.5%;">ก.3<div class="th-sub">(75)</div></th>
+                    <th style="width:7.5%;">ก.4<div class="th-sub">(75)</div></th>
+                    <th style="width:7.5%;">ก.5<div class="th-sub">(75)</div></th>
+                    <th style="width:9%;">รวม 5 ก.<div class="th-sub">(เต็ม 375)</div></th>
+                    <th style="width:8.5%;" class="th-final">เฉลี่ยสุทธิ<div class="th-sub">(เต็ม 75)</div></th>
                   </tr>
                 </thead>
                 <tbody data-mode="filled" class="${safeMode !== 'filled' ? 'hidden' : ''}">${t2Filled}</tbody>
@@ -5253,21 +5397,20 @@
 
           // ตารางที่ 2: ภาพรวมคะแนนทุกรอบของผู้เข้าประกวดทั้งหมด (29 คน)
           const allOverview = (allContestants || []).map(c => {
-            let blackSum = 0, grandSum = 0, popularSum = 0, speedSum = 0, qaSum = 0;
+            let blackSum = 0, grandSum = 0, speedSum = 0, qaSum = 0;
             let hasSpeed = false, hasQa = false;
             const isTop3Cat = MAIN_CATEGORIES.includes(c.category);
             judges.forEach(jId => {
               const rB = getMainRoundRecord(jId, c.id, 'blackroom', c.category);
               const rG = getMainRoundRecord(jId, c.id, 'grand', c.category);
-              const rP = getMainRoundRecord(jId, c.id, 'popular', c.category);
               const rS = getMainRoundRecord(jId, c.id, 'speed', c.category);
               const rQ = isTop3Cat ? getMainRoundRecord(jId, c.id, 'qa', c.category) : null;
               if (rB) blackSum += (rB.total_score || 0);
               if (rG) grandSum += (rG.total_score || 0);
-              if (rP) popularSum += (rP.total_score || 0);
               if (rS) { speedSum += (rS.total_score || 0); hasSpeed = true; }
               if (rQ) { qaSum += (rQ.total_score || 0); hasQa = true; }
             });
+            const popularSum = getPopularVoteDataForPrint(c).total;
             const preTotal = blackSum + grandSum;
             const fin = finalRankMap.get(c.id);
             return {
@@ -5311,7 +5454,7 @@
                 <td class="cat-mini">${escapePrintHtml(catLabel)}</td>
                 <td>${blackSum || '-'}</td>
                 <td>${grandSum || '-'}</td>
-                <td>${popularSum || '-'}</td>
+                <td>${popularSum ? popularSum.toLocaleString() : '-'}</td>
                 <td class="bold">${preTotal || '-'}</td>
                 <td>${hasSpeed ? speedSum : '-'}</td>
                 <td>${hasQa ? qaSum : '-'}</td>
@@ -5392,8 +5535,8 @@
                     <th style="width:8%;">หมวด</th>
                     <th style="width:7%;">1. ห้องดำ<div class="th-sub">(125)</div></th>
                     <th style="width:7%;">2. Grand<div class="th-sub">(250)</div></th>
-                    <th style="width:7%;">3. Popular<div class="th-sub">(250)</div></th>
-                    <th style="width:7.5%;">รวมคัดเลือก<div class="th-sub">(625)</div></th>
+                    <th style="width:7%;">3. Popular<div class="th-sub">(โหวต)</div></th>
+                    <th style="width:7.5%;">รวมคัดเลือก<div class="th-sub">(375)</div></th>
                     <th style="width:7%;">4. Speed<div class="th-sub">(250)</div></th>
                     <th style="width:7%;">5. ชิงฯ<div class="th-sub">(500)</div></th>
                     <th style="width:7.5%;" class="th-final">เฉลี่ยชิง<div class="th-sub">(100)</div></th>
@@ -5414,8 +5557,10 @@
         const mainCatGroups = getCategoryGroups(true);
         const themeGroups = getThemeCategoryGroups();
 
-        if (scope === 'blackroom' || scope === 'grand' || scope === 'popular') {
+        if (scope === 'blackroom' || scope === 'grand') {
           catGroups.forEach(g => sheets.push(buildSingleRoundSheet(scope, g.contestants, g.badge, g.showCatCol)));
+        } else if (scope === 'popular') {
+          catGroups.forEach(g => sheets.push(buildPopularVoteSheet(g.contestants, g.badge, g.showCatCol)));
         } else if (scope === 'theme') {
           themeGroups.forEach(g => sheets.push(buildSingleRoundSheet('theme', g.contestants, g.badge, g.showCatCol)));
         } else if (scope === 'pre_summary') {
@@ -5437,7 +5582,7 @@
         } else if (scope === 'all_pack') {
           catGroups.forEach(g => sheets.push(buildSingleRoundSheet('blackroom', g.contestants, g.badge, g.showCatCol)));
           catGroups.forEach(g => sheets.push(buildSingleRoundSheet('grand', g.contestants, g.badge, g.showCatCol)));
-          catGroups.forEach(g => sheets.push(buildSingleRoundSheet('popular', g.contestants, g.badge, g.showCatCol)));
+          catGroups.forEach(g => sheets.push(buildPopularVoteSheet(g.contestants, g.badge, g.showCatCol)));
           themeGroups.forEach(g => sheets.push(buildSingleRoundSheet('theme', g.contestants, g.badge, g.showCatCol)));
           catGroups.forEach(g => sheets.push(buildPreSummarySheet(g.contestants, g.badge, g.showCatCol)));
           catGroups.forEach(g => {
