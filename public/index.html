@@ -5,9 +5,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RMUTK FRESHY 2026 - ระบบตัดสินการประกวด</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="vendor/tailwindcss.js"></script>
+  <link href="vendor/fontawesome/css/all.min.css" rel="stylesheet" />
+  <link href="vendor/fonts/fonts.css" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="shortcut icon" type="image/png" href="images/logo.png" />
@@ -4335,8 +4335,8 @@
         showToast(`โหลดข้อมูล "${c.name}" พร้อมแก้ไขแล้ว`);
       }
 
-      // ฟังก์ชันช่วยบีบอัดและปรับขนาดรูปภาพอัตโนมัติ (ป้องกันข้อจำกัด 6MB ของ TiDB / Cloud Database)
-      function compressImageFile(file, maxDimension = 1600, quality = 0.82) {
+      // ฟังก์ชันช่วยบีบอัดและปรับขนาดรูปภาพอัตโนมัติ (คมชัดพอดีจอ ~120-250 KB โหลดไวบนมือถือ/Render)
+      function compressImageFile(file, maxDimension = 1200, quality = 0.85) {
         return new Promise((resolve) => {
           if (!file || !file.type.startsWith('image/')) {
             return resolve(file);
@@ -4351,7 +4351,7 @@
               let width = img.width;
               let height = img.height;
 
-              // ย่อขนาดภาพให้ไม่เกิน maxDimension (1600px)
+              // ย่อขนาดภาพให้ไม่เกิน maxDimension (1200px)
               if (width > maxDimension || height > maxDimension) {
                 if (width > height) {
                   height = Math.round((height * maxDimension) / width);
@@ -4413,7 +4413,7 @@
           const imageInput = document.getElementById('add-image');
           if (imageInput.files && imageInput.files[0]) {
             const rawFile = imageInput.files[0];
-            // บีบอัดภาพให้อัตโนมัติในเบราว์เซอร์ เหลือ ~200-500 KB ไม่เกิน 6MB ของ TiDB แน่นอน
+            // บีบอัดภาพให้อัตโนมัติในเบราว์เซอร์ เหลือ ~120-250 KB (1200px)
             const processedFile = await compressImageFile(rawFile);
             formData.append('image', processedFile);
           }
@@ -5639,7 +5639,7 @@
         <head>
           <meta charset="UTF-8">
           <title>${escapePrintHtml(barTitleText)}</title>
-          <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+          <link href="${window.location.origin}/vendor/fonts/fonts.css" rel="stylesheet" />
           <style>
             @page {
               size: A4 portrait;
@@ -6546,7 +6546,7 @@
         <head>
           <meta charset="UTF-8">
           <title>ใบเกณฑ์การให้คะแนน RMUTK FRESHY 2026 (A4 แนวตั้ง)</title>
-          <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+          <link href="${window.location.origin}/vendor/fonts/fonts.css" rel="stylesheet" />
           <style>
             @page {
               size: A4 portrait;
@@ -7098,7 +7098,7 @@
         <head>
           <meta charset="UTF-8">
           <title>ใบสรุปคะแนนรวม Miss Congeniality — RMUTK FRESHY 2026</title>
-          <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+          <link href="${window.location.origin}/vendor/fonts/fonts.css" rel="stylesheet" />
           <style>
             @page {
               size: A4 portrait;

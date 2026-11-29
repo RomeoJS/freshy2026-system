@@ -6,12 +6,128 @@ const excelJS = require('exceljs');
 const multer = require('multer');
 const fs = require('fs');
 const os = require('os');
+const zlib = require('zlib');
+const crypto = require('crypto');
 
 const app = express();
 const port = 3000;
 
 app.use(cors());
+
+const COMPRESSIBLE_MIME_RE = /^(text\/(html|css|plain|javascript)|application\/(javascript|json|x-javascript)|image\/svg\+xml)/i;
+
+// บีบอัด gzip อัตโนมัติสำหรับ HTML, CSS, JS, JSON และ SVG (ลดขนาดส่งผ่านเน็ต ~70-85%)
+app.use((req, res, next) => {
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    if (!/\bgzip\b/i.test(acceptEnc) || req.method === 'HEAD') {
+        return next();
+    }
+
+    const origWrite = res.write.bind(res);
+    const origEnd = res.end.bind(res);
+    let gzipStream = null;
+    let passthrough = false;
+    let pendingChunks = [];
+    let pendingSize = 0;
+
+    const shouldCompress = () => {
+        if (res.statusCode === 204 || res.statusCode === 304) return false;
+        if (res.getHeader('Content-Encoding')) return false;
+        const ct = String(res.getHeader('Content-Type') || '');
+        return COMPRESSIBLE_MIME_RE.test(ct);
+    };
+
+    let endCallbacks = [];
+
+    const startGzip = () => {
+        res.removeHeader('Content-Length');
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        gzipStream = zlib.createGzip({ level: zlib.constants.Z_DEFAULT_COMPRESSION });
+        gzipStream.on('data', (chunk) => origWrite(chunk));
+        gzipStream.on('drain', () => res.emit('drain'));
+        gzipStream.on('end', () => {
+            origEnd();
+            const cbs = endCallbacks.splice(0);
+            cbs.forEach(cb => { try { cb(); } catch (_) {} });
+        });
+        gzipStream.on('error', () => {
+            origEnd();
+        });
+        for (const item of pendingChunks) {
+            gzipStream.write(item.buf, item.enc);
+        }
+        pendingChunks = [];
+    };
+
+    res.write = function (chunk, encoding, callback) {
+        if (passthrough) return origWrite(chunk, encoding, callback);
+        if (typeof encoding === 'function') {
+            callback = encoding;
+            encoding = undefined;
+        }
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), encoding);
+        if (gzipStream) {
+            return gzipStream.write(buf, callback);
+        }
+        if (!shouldCompress()) {
+            passthrough = true;
+            for (const item of pendingChunks) origWrite(item.buf, item.enc);
+            pendingChunks = [];
+            return origWrite(buf, encoding, callback);
+        }
+        pendingChunks.push({ buf, enc: encoding });
+        pendingSize += buf.length;
+        if (pendingSize >= 1024) {
+            startGzip();
+            if (callback) callback();
+            return true;
+        }
+        if (callback) callback();
+        return true;
+    };
+
+    res.end = function (chunk, encoding, callback) {
+        if (typeof chunk === 'function') {
+            callback = chunk;
+            chunk = undefined;
+            encoding = undefined;
+        } else if (typeof encoding === 'function') {
+            callback = encoding;
+            encoding = undefined;
+        }
+        if (passthrough) return origEnd(chunk, encoding, callback);
+        if (chunk !== undefined && chunk !== null) {
+            const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), encoding);
+            if (gzipStream) {
+                if (callback) endCallbacks.push(callback);
+                gzipStream.end(buf);
+                return res;
+            }
+            pendingChunks.push({ buf, enc: encoding });
+            pendingSize += buf.length;
+        }
+        if (gzipStream) {
+            if (callback) endCallbacks.push(callback);
+            gzipStream.end();
+            return res;
+        }
+        if (shouldCompress() && pendingSize >= 1024) {
+            if (callback) endCallbacks.push(callback);
+            startGzip();
+            gzipStream.end();
+            return res;
+        }
+        for (const item of pendingChunks) origWrite(item.buf, item.enc);
+        pendingChunks = [];
+        return origEnd(callback);
+    };
+
+    next();
+});
+
 app.use(express.json());
+app.use('/vendor', express.static(path.join(__dirname, 'public/vendor'), { maxAge: '7d' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/public', express.static(path.join(__dirname, 'public')));
 app.get('/favicon.ico', (req, res) => res.sendFile(path.join(__dirname, 'public/images/logo.png')));
@@ -410,8 +526,30 @@ app.post('/api/contestants', upload.single('image'), async (req, res) => {
     }
 });
 
-// Cache รูปผู้เข้าประกวดและรูป SVG ตัวแทนในหน่วยความจำ เพื่อป้องกัน request รัวไปยัง DB หรือเว็บภายนอก
+// Cache รูปผู้เข้าประกวดและรูป SVG ตัวแทนในหน่วยความจำ (จำกัดจำนวนเพื่อไม่ให้กิน RAM บน Render เกินจำเป็น)
 const contestantImageCache = new Map();
+const MAX_IMAGE_CACHE_ENTRIES = 35;
+
+function setContestantImageCache(id, entry) {
+    if (contestantImageCache.has(id)) {
+        contestantImageCache.delete(id);
+    } else if (contestantImageCache.size >= MAX_IMAGE_CACHE_ENTRIES) {
+        const oldestKey = contestantImageCache.keys().next().value;
+        contestantImageCache.delete(oldestKey);
+    }
+    contestantImageCache.set(id, entry);
+}
+
+function sendCachedImageResponse(req, res, type, data) {
+    const buf = Buffer.isBuffer(data) ? data : Buffer.from(String(data), 'utf8');
+    const etag = '"' + crypto.createHash('sha1').update(buf).digest('hex') + '"';
+    res.setHeader('ETag', etag);
+    if (req.headers['if-none-match'] === etag) {
+        return res.status(304).end();
+    }
+    res.setHeader('Content-Type', type);
+    return res.send(buf);
+}
 
 function generateContestantSvg(id) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
@@ -437,17 +575,16 @@ app.get('/api/contestants/:id/image', async (req, res) => {
 
         if (contestantImageCache.has(id)) {
             const cached = contestantImageCache.get(id);
-            res.setHeader('Content-Type', cached.type);
-            return res.send(cached.data);
+            return sendCachedImageResponse(req, res, cached.type, cached.data);
         }
 
         const [rows] = await pool.execute('SELECT image_data, image_type, image FROM contestants WHERE id = ?', [id]);
 
         if (rows.length > 0 && rows[0].image_data) {
             const type = rows[0].image_type || 'image/jpeg';
-            contestantImageCache.set(id, { type, data: rows[0].image_data });
-            res.setHeader('Content-Type', type);
-            return res.send(rows[0].image_data);
+            const entry = { type, data: rows[0].image_data };
+            setContestantImageCache(id, entry);
+            return sendCachedImageResponse(req, res, entry.type, entry.data);
         }
         if (rows.length > 0 && rows[0].image && rows[0].image !== 'default.jpg') {
             const localFile = path.join(__dirname, 'public/images/contestants', rows[0].image);
@@ -457,9 +594,9 @@ app.get('/api/contestants/:id/image', async (req, res) => {
         }
 
         const svg = generateContestantSvg(id);
-        contestantImageCache.set(id, { type: 'image/svg+xml; charset=utf-8', data: svg });
-        res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-        return res.send(svg);
+        const entry = { type: 'image/svg+xml; charset=utf-8', data: svg };
+        setContestantImageCache(id, entry);
+        return sendCachedImageResponse(req, res, entry.type, entry.data);
     } catch (e) {
         const svg = generateContestantSvg(req.params.id || 'RMUTK');
         res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
