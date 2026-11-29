@@ -93,34 +93,29 @@
                 <span class="flex items-center gap-2.5"><i class="fas fa-calculator text-rose-400"></i> สตาฟบันทึกคะแนน (Popular Vote)</span>
                 <i class="fas fa-check text-[#FFDE42] check-icon hidden" id="check-staff"></i>
               </div>
-              <div onclick="selectRole('judge1', 'กรรมการท่านที่ 1', 'fa-gavel')"
+              <div onclick="selectRole('judge1', 'กรรมการท่านที่ 1 — ดร.ธีนฤปกร ม่วงไม้', 'fa-gavel')"
                 class="role-option p-3 px-4 hover:bg-[#5478FF]/30 hover:text-[#FFDE42] cursor-pointer text-sm font-medium transition flex justify-between items-center text-gray-200">
-                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการท่านที่
-                  1</span>
+                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการ 1: ดร.ธีนฤปกร ม่วงไม้</span>
                 <i class="fas fa-check text-[#FFDE42] check-icon hidden" id="check-judge1"></i>
               </div>
-              <div onclick="selectRole('judge2', 'กรรมการท่านที่ 2', 'fa-gavel')"
+              <div onclick="selectRole('judge2', 'กรรมการท่านที่ 2 — คุณโชตินภา แก้วจรูญ', 'fa-gavel')"
                 class="role-option p-3 px-4 hover:bg-[#5478FF]/30 hover:text-[#FFDE42] cursor-pointer text-sm font-medium transition flex justify-between items-center text-gray-200">
-                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการท่านที่
-                  2</span>
+                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการ 2: คุณโชตินภา แก้วจรูญ</span>
                 <i class="fas fa-check text-[#FFDE42] check-icon hidden" id="check-judge2"></i>
               </div>
-              <div onclick="selectRole('judge3', 'กรรมการท่านที่ 3', 'fa-gavel')"
+              <div onclick="selectRole('judge3', 'กรรมการท่านที่ 3 — คุณนันท์นภัทร เจิมจุติธรรม', 'fa-gavel')"
                 class="role-option p-3 px-4 hover:bg-[#5478FF]/30 hover:text-[#FFDE42] cursor-pointer text-sm font-medium transition flex justify-between items-center text-gray-200">
-                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการท่านที่
-                  3</span>
+                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการ 3: คุณนันท์นภัทร เจิมจุติธรรม</span>
                 <i class="fas fa-check text-[#FFDE42] check-icon hidden" id="check-judge3"></i>
               </div>
-              <div onclick="selectRole('judge4', 'กรรมการท่านที่ 4', 'fa-gavel')"
+              <div onclick="selectRole('judge4', 'กรรมการท่านที่ 4 — คุณแอนนา เสืองามเอี่ยม', 'fa-gavel')"
                 class="role-option p-3 px-4 hover:bg-[#5478FF]/30 hover:text-[#FFDE42] cursor-pointer text-sm font-medium transition flex justify-between items-center text-gray-200">
-                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการท่านที่
-                  4</span>
+                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการ 4: คุณแอนนา เสืองามเอี่ยม</span>
                 <i class="fas fa-check text-[#FFDE42] check-icon hidden" id="check-judge4"></i>
               </div>
-              <div onclick="selectRole('judge5', 'กรรมการท่านที่ 5', 'fa-gavel')"
+              <div onclick="selectRole('judge5', 'กรรมการท่านที่ 5 — คุณคณพล ตรีทรงเกียรติ์', 'fa-gavel')"
                 class="role-option p-3 px-4 hover:bg-[#5478FF]/30 hover:text-[#FFDE42] cursor-pointer text-sm font-medium transition flex justify-between items-center text-gray-200">
-                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการท่านที่
-                  5</span>
+                <span class="flex items-center gap-2.5"><i class="fas fa-gavel text-[#5478FF]"></i> กรรมการ 5: คุณคณพล ตรีทรงเกียรติ์</span>
                 <i class="fas fa-check text-[#FFDE42] check-icon hidden" id="check-judge5"></i>
               </div>
             </div>
@@ -153,6 +148,27 @@
 
     <!-- 2. JUDGE DASHBOARD -->
     <div id="judge-section" class="max-w-7xl w-full hidden my-2">
+      <!-- 🌟 แถบแสดงชื่อกรรมการผู้ตัดสินเมื่อเข้าสู่ระบบ -->
+      <div id="judge-welcome-banner" class="hidden glass-panel p-4 md:p-5 rounded-3xl mb-6 border-2 border-[#FFDE42]/70 shadow-[0_0_25px_rgba(255,222,66,0.25)] bg-gradient-to-r from-[#111FA2]/90 via-[#091054]/95 to-[#111FA2]/90">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFDE42] to-amber-400 text-[#111FA2] flex items-center justify-center font-black text-xl shadow-[0_0_15px_rgba(255,222,66,0.45)] shrink-0">
+              <i class="fas fa-gavel"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-200">คณะกรรมการผู้ตัดสิน</span>
+                <span id="judge-welcome-role" class="px-2.5 py-0.5 rounded-full bg-[#FFDE42]/20 text-[#FFDE42] border border-[#FFDE42]/50 text-[11px] font-bold">กรรมการท่านที่ 1</span>
+              </div>
+              <div id="judge-welcome-name" class="text-lg md:text-2xl font-extrabold text-[#FFDE42] gold-glow mt-0.5">ดร.ธีนฤปกร ม่วงไม้</div>
+            </div>
+          </div>
+          <div class="text-xs text-gray-300 bg-[#050A30]/70 px-3.5 py-2 rounded-2xl border border-[#5478FF]/30 shrink-0">
+            <i class="fas fa-check-circle text-emerald-400 mr-1"></i> RMUTK FRESHY 2026 • ระบบลงคะแนนกรรมการ
+          </div>
+        </div>
+      </div>
+
       <!-- 🌟 แถบเลือกกรรมการสำหรับ Admin แก้ไขคะแนน (Admin Score Editor) -->
       <div id="admin-judge-selector-bar" class="hidden glass-panel p-4 md:p-5 rounded-3xl mb-6 border-2 border-[#FFDE42] shadow-[0_0_30px_rgba(255,222,66,0.3)] bg-gradient-to-r from-[#111FA2]/90 via-[#091054]/95 to-[#111FA2]/90">
         <div class="flex flex-col md:flex-row items-center justify-between gap-3">
@@ -165,17 +181,17 @@
                 <span>โหมดแก้ไขคะแนนโดยผู้ดูแลระบบ (Admin Score Editor)</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold">แก้ไขได้ทุกกรรมการ</span>
               </div>
-              <div class="text-xs text-gray-200 mt-0.5">กำลังตรวจดู / แก้ไขคะแนนในนาม: <span id="admin-editing-judge-label" class="text-[#FFDE42] font-bold">กรรมการท่านที่ 1 (Judge 1)</span></div>
+              <div class="text-xs text-gray-200 mt-0.5">กำลังตรวจดู / แก้ไขคะแนนในนาม: <span id="admin-editing-judge-label" class="text-[#FFDE42] font-bold">กรรมการท่านที่ 1: ดร.ธีนฤปกร ม่วงไม้</span></div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs text-gray-300 font-medium mr-1 hidden sm:inline">เลือกกรรมการ:</span>
-            <button type="button" onclick="selectAdminEditingJudge('judge1')" id="btn-admin-judge-1" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 bg-[#FFDE42] text-[#111FA2] shadow-[0_0_15px_rgba(255,222,66,0.5)] scale-105 active:scale-95">กรรมการ 1</button>
-            <button type="button" onclick="selectAdminEditingJudge('judge2')" id="btn-admin-judge-2" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 2</button>
-            <button type="button" onclick="selectAdminEditingJudge('judge3')" id="btn-admin-judge-3" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 3</button>
-            <button type="button" onclick="selectAdminEditingJudge('judge4')" id="btn-admin-judge-4" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 4</button>
-            <button type="button" onclick="selectAdminEditingJudge('judge5')" id="btn-admin-judge-5" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 5</button>
+            <button type="button" onclick="selectAdminEditingJudge('judge1')" id="btn-admin-judge-1" title="ดร.ธีนฤปกร ม่วงไม้" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 bg-[#FFDE42] text-[#111FA2] shadow-[0_0_15px_rgba(255,222,66,0.5)] scale-105 active:scale-95">กรรมการ 1</button>
+            <button type="button" onclick="selectAdminEditingJudge('judge2')" id="btn-admin-judge-2" title="คุณโชตินภา แก้วจรูญ" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 2</button>
+            <button type="button" onclick="selectAdminEditingJudge('judge3')" id="btn-admin-judge-3" title="คุณนันท์นภัทร เจิมจุติธรรม" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 3</button>
+            <button type="button" onclick="selectAdminEditingJudge('judge4')" id="btn-admin-judge-4" title="คุณแอนนา เสืองามเอี่ยม" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 4</button>
+            <button type="button" onclick="selectAdminEditingJudge('judge5')" id="btn-admin-judge-5" title="คุณคณพล ตรีทรงเกียรติ์" class="admin-judge-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 glass-panel border border-[#5478FF]/40 text-gray-200 hover:border-[#FFDE42] hover:text-white active:scale-95">กรรมการ 5</button>
           </div>
         </div>
       </div>
@@ -1492,14 +1508,28 @@
         }, POLLING_INTERVAL_MS);
       }
 
+      const JUDGE_NAMES = {
+        judge1: 'ดร.ธีนฤปกร ม่วงไม้',
+        judge2: 'คุณโชตินภา แก้วจรูญ',
+        judge3: 'คุณนันท์นภัทร เจิมจุติธรรม',
+        judge4: 'คุณแอนนา เสืองามเอี่ยม',
+        judge5: 'คุณคณพล ตรีทรงเกียรติ์'
+      };
+
+      function getJudgeDisplayName(jId, includeSlot = true) {
+        const num = String(jId || '').replace('judge', '');
+        const name = JUDGE_NAMES[jId] || '';
+        if (!name) return String(jId || '').toUpperCase();
+        return includeSlot ? `กรรมการท่านที่ ${num}: ${name}` : name;
+      }
+
       let adminSelectedJudge = 'judge1';
       let admin2ActiveMode = 'scoring'; // 'scoring' หรือ 'dashboard'
 
       function selectAdminEditingJudge(jId) {
         adminSelectedJudge = jId;
-        const judgeNum = jId.replace('judge', '');
         const lbl = document.getElementById('admin-editing-judge-label');
-        if (lbl) lbl.textContent = `กรรมการท่านที่ ${judgeNum} (${jId.toUpperCase()})`;
+        if (lbl) lbl.textContent = getJudgeDisplayName(jId);
 
         for (let i = 1; i <= 5; i++) {
           const btn = document.getElementById(`btn-admin-judge-${i}`);
@@ -1824,6 +1854,7 @@
         void userInfo.offsetWidth;
         userInfo.classList.add('view-animated');
         const adminJudgeBar = document.getElementById('admin-judge-selector-bar');
+        const judgeWelcomeBanner = document.getElementById('judge-welcome-banner');
         const admin2Switcher = document.getElementById('admin2-nav-switcher');
 
         await loadContestants();
@@ -1842,6 +1873,7 @@
 
         if (role === 'admin') {
           if (adminJudgeBar) adminJudgeBar.classList.add('hidden');
+          if (judgeWelcomeBanner) judgeWelcomeBanner.classList.add('hidden');
           if (admin2Switcher) admin2Switcher.classList.add('hidden');
           document.getElementById('current-role-display').innerText = 'ADMIN';
 
@@ -1855,6 +1887,7 @@
           startStageRemoteSync();
         } else if (role === 'admin2') {
           if (adminJudgeBar) adminJudgeBar.classList.remove('hidden');
+          if (judgeWelcomeBanner) judgeWelcomeBanner.classList.add('hidden');
           if (admin2Switcher) admin2Switcher.classList.remove('hidden');
           document.getElementById('current-role-display').innerText = 'ADMIN (แก้ไขคะแนน)';
 
@@ -1865,6 +1898,7 @@
           startStageRemoteSync();
         } else if (role === 'staff') {
           if (adminJudgeBar) adminJudgeBar.classList.add('hidden');
+          if (judgeWelcomeBanner) judgeWelcomeBanner.classList.add('hidden');
           if (admin2Switcher) admin2Switcher.classList.add('hidden');
           document.getElementById('current-role-display').innerText = 'STAFF (นับคะแนน POPULAR VOTE)';
 
@@ -1879,7 +1913,20 @@
         } else {
           if (adminJudgeBar) adminJudgeBar.classList.add('hidden');
           if (admin2Switcher) admin2Switcher.classList.add('hidden');
-          document.getElementById('current-role-display').innerText = role.toUpperCase();
+          document.getElementById('current-role-display').innerText = getJudgeDisplayName(role);
+
+          if (judgeWelcomeBanner) {
+            const jNum = String(role || '').replace('judge', '');
+            const jName = JUDGE_NAMES[role] || role.toUpperCase();
+            const roleBadgeEl = document.getElementById('judge-welcome-role');
+            const nameEl = document.getElementById('judge-welcome-name');
+            if (roleBadgeEl) roleBadgeEl.innerText = jNum ? `กรรมการท่านที่ ${jNum}` : role.toUpperCase();
+            if (nameEl) nameEl.innerText = jName;
+            judgeWelcomeBanner.classList.remove('hidden');
+            judgeWelcomeBanner.classList.remove('view-animated');
+            void judgeWelcomeBanner.offsetWidth;
+            judgeWelcomeBanner.classList.add('view-animated');
+          }
 
           const judgeSec = document.getElementById('judge-section');
           judgeSec.classList.remove('hidden');
@@ -1990,6 +2037,8 @@
 
         const adminJudgeBar = document.getElementById('admin-judge-selector-bar');
         if (adminJudgeBar) adminJudgeBar.classList.add('hidden');
+        const judgeWelcomeBanner = document.getElementById('judge-welcome-banner');
+        if (judgeWelcomeBanner) judgeWelcomeBanner.classList.add('hidden');
         const admin2Switcher = document.getElementById('admin2-nav-switcher');
         if (admin2Switcher) admin2Switcher.classList.add('hidden');
 
@@ -2840,7 +2889,10 @@
         const judgeNameEl = document.getElementById('modal-judge-name');
         if (currentUser === 'admin2') {
           if (judgeRow) judgeRow.classList.remove('hidden');
-          if (judgeNameEl) judgeNameEl.innerText = `กรรมการท่านที่ ${adminSelectedJudge.replace('judge', '')} (${adminSelectedJudge.toUpperCase()})`;
+          if (judgeNameEl) judgeNameEl.innerText = getJudgeDisplayName(adminSelectedJudge);
+        } else if (currentUser && currentUser.startsWith('judge')) {
+          if (judgeRow) judgeRow.classList.remove('hidden');
+          if (judgeNameEl) judgeNameEl.innerText = getJudgeDisplayName(currentUser);
         } else {
           if (judgeRow) judgeRow.classList.add('hidden');
         }
@@ -2970,7 +3022,7 @@
           const result = await res.json();
 
           if (result.success) {
-            const judgeTxt = (currentUser === 'admin2') ? ` (ในนามกรรมการท่านที่ ${adminSelectedJudge.replace('judge', '')})` : '';
+            const judgeTxt = (currentUser === 'admin2') ? ` (ในนาม ${getJudgeDisplayName(adminSelectedJudge)})` : '';
             showToast(`บันทึกคะแนน ${data.cId} (${data.cName})${judgeTxt} เรียบร้อย (รวม ${data.total} คะแนน)`);
             await fetchScores(true);
           } else {
