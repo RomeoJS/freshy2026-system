@@ -345,7 +345,7 @@
         </p>
         <p class="text-xs text-gray-300 mt-0.5">
           <span class="text-[#FFDE42]">เกณฑ์:</span> 1.ภาษากาย(10) | 2.ไหวพริบ/สื่อสาร(20) | 3.มั่นใจ/แก้ปัญหา(20) |
-          4.เสน่ห์/ตัวแทนมหาลัย(20) | 5.ประทับใจรวม(10) | 6.ตรงคำถาม/ครบถ้วน(20)
+          4.เสน่ห์/ตัวแทนมหาลัย(20) <span class="text-pink-200">(Miss Queen / Miss Jumbo: ทัศนคติและตัวตน)</span> | 5.ประทับใจรวม(10) | 6.ตรงคำถาม/ครบถ้วน(20)
         </p>
       </div>
 
@@ -1660,9 +1660,22 @@
         return rec;
       }
 
+      const QA_ATTITUDE_CATEGORIES = ['queen', 'jumbo', 'congeniality'];
+
       function getCriteriaForContestant(roundId, category) {
         if (roundId === 'congeniality') return CONGENIALITY_CRITERIA;
-        return CRITERIA_MAP[roundId] || [];
+        const base = CRITERIA_MAP[roundId] || [];
+        if (roundId === 'qa' && QA_ATTITUDE_CATEGORIES.includes(category)) {
+          return base.map(cr => cr.id === 'c4'
+            ? { ...cr, name: '4. ทัศนคติและตัวตน', short: 'ทัศนคติและตัวตน' }
+            : cr);
+        }
+        if (roundId === 'qa' && (category === 'all' || category === 'finalists')) {
+          return base.map(cr => cr.id === 'c4'
+            ? { ...cr, name: '4. เสน่ห์ฯ / ทัศนคติและตัวตน (Miss Queen/Jumbo)', short: 'เสน่ห์ฯ/ทัศนคติและตัวตน' }
+            : cr);
+        }
+        return base;
       }
 
       function getMaxScoreForContestant(roundId, category) {
@@ -2331,7 +2344,6 @@
             void top3Banner.offsetWidth;
             top3Banner.classList.add('view-animated');
           }
-          hintEl.innerHTML = '<span class="text-[#FFDE42] font-semibold">เกณฑ์รอบ TOP 3 ตัดสิน (100 คะแนน):</span> ภาษากาย(10) | ไหวพริบ(20) | มั่นใจ(20) | เสน่ห์ตัวแทนมหาลัย(20) | ประทับใจรวม(10) | ตรงคำถาม/ครบถ้วน(20)';
           switchCategory(currentCategory === 'congeniality' ? 'all' : (currentCategory || 'all'));
           return;
         }
@@ -2355,7 +2367,10 @@
         } else if (currentRound === 'speed') {
           hintEl.innerHTML = '<span class="text-[#FFDE42] font-semibold">เกณฑ์รอบ TOP 5 Speed (50 คะแนน):</span> ภาษากาย (10) | ไหวพริบ/พูด (20) | มั่นใจ/แก้ปัญหา (10) | ความสวยงามของเครื่องแต่งกาย (10)';
         } else if (currentRound === 'qa') {
-          hintEl.innerHTML = '<span class="text-[#FFDE42] font-semibold">เกณฑ์รอบ TOP 3 ตัดสิน (100 คะแนน):</span> ภาษากาย(10) | ไหวพริบ(20) | มั่นใจ(20) | เสน่ห์ตัวแทนมหาลัย(20) | ประทับใจรวม(10) | ตรงคำถาม/ครบถ้วน(20)';
+          const c4Hint = QA_ATTITUDE_CATEGORIES.includes(currentCategory)
+            ? 'ทัศนคติและตัวตน(20)'
+            : (currentCategory === 'all' ? 'เสน่ห์ตัวแทนมหาลัย / ทัศนคติและตัวตน(20)' : 'เสน่ห์ตัวแทนมหาลัย(20)');
+          hintEl.innerHTML = `<span class="text-[#FFDE42] font-semibold">เกณฑ์รอบ TOP 3 ตัดสิน (100 คะแนน):</span> ภาษากาย(10) | ไหวพริบ(20) | มั่นใจ(20) | ${c4Hint} | ประทับใจรวม(10) | ตรงคำถาม/ครบถ้วน(20)`;
         }
       }
 
@@ -4685,9 +4700,9 @@
         };
 
         // 1) สร้างหน้าใบคะแนนรายรอบ (blackroom / grand / speed / qa)
-        function buildSingleRoundSheet(roundId, contestants, groupBadge, showCatCol) {
+        function buildSingleRoundSheet(roundId, contestants, groupBadge, showCatCol, groupCatKey = '') {
           const meta = roundMeta[roundId];
-          const criteriaList = CRITERIA_MAP[roundId] || [];
+          const criteriaList = getCriteriaForContestant(roundId, groupCatKey);
           const critCount = criteriaList.length;
           const isCompact = (contestants || []).length > 10;
           const isQa = roundId === 'qa';
@@ -5363,7 +5378,7 @@
             .filter(g => g.catKey !== 'congeniality' && g.catKey !== 'lgbtq')
             .forEach(g => {
               const list = g.catKey === 'all' ? top3List.filter(x => MAIN_CATEGORIES.includes(x.category)) : top3List.filter(x => x.category === g.catKey);
-              sheets.push(buildSingleRoundSheet('qa', list, g.catKey === 'all' ? 'ผู้ผ่านเข้ารอบ 3 คนสุดท้าย แยกประเภท (ทุกหมวด)' : `ผู้ผ่านเข้ารอบ TOP 3 (${g.badge})`, g.showCatCol));
+              sheets.push(buildSingleRoundSheet('qa', list, g.catKey === 'all' ? 'ผู้ผ่านเข้ารอบ 3 คนสุดท้าย แยกประเภท (ทุกหมวด)' : `ผู้ผ่านเข้ารอบ TOP 3 (${g.badge})`, g.showCatCol, g.catKey));
             });
         } else if (scope === 'overall') {
           sheets.push(buildOverallSummarySheet());
@@ -5379,7 +5394,7 @@
           });
           mainCatGroups.forEach(g => {
             const list = g.catKey === 'all' ? top3List : top3List.filter(x => x.category === g.catKey);
-            sheets.push(buildSingleRoundSheet('qa', list, g.catKey === 'all' ? 'ผู้ผ่านเข้ารอบ 3 คนสุดท้าย แยกประเภท (ทุกหมวด)' : `ผู้ผ่านเข้ารอบ TOP 3 (${g.badge})`, g.showCatCol));
+            sheets.push(buildSingleRoundSheet('qa', list, g.catKey === 'all' ? 'ผู้ผ่านเข้ารอบ 3 คนสุดท้าย แยกประเภท (ทุกหมวด)' : `ผู้ผ่านเข้ารอบ TOP 3 (${g.badge})`, g.showCatCol, g.catKey));
           });
           sheets.push(buildOverallSummarySheet());
         }
@@ -6155,7 +6170,7 @@
               </div>
             `).join('')
             : rounds.map(rId => {
-              const criteriaList = CRITERIA_MAP[rId] || [];
+              const criteriaList = getCriteriaForContestant(rId, catKey);
               const roundObj = ROUNDS.find(r => r.id === rId);
               const maxTotal = roundObj ? roundObj.max : 100;
               const critLine = criteriaList
