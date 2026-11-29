@@ -1275,11 +1275,11 @@
             <select id="print-criteria-fill"
               class="w-full input-dark p-3 rounded-xl text-sm text-white font-semibold border border-[#5478FF]/40 focus:border-[#FFDE42] focus:outline-none">
               <option value="blank">ช่องว่างเปล่า (สำหรับกรรมการเขียนให้คะแนนด้วยมือ)</option>
-              <option value="judge1">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 1</option>
-              <option value="judge2">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 2</option>
-              <option value="judge3">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 3</option>
-              <option value="judge4">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 4</option>
-              <option value="judge5">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 5</option>
+              <option value="judge1">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 1 (ดร.ธีนฤปกร ม่วงไม้)</option>
+              <option value="judge2">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 2 (คุณโชตินภา แก้วจรูญ)</option>
+              <option value="judge3">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 3 (คุณนันท์นภัทร เจิมจุติธรรม)</option>
+              <option value="judge4">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 4 (คุณแอนนา เสืองามเอี่ยม)</option>
+              <option value="judge5">ใส่คะแนนที่บันทึกไว้ของ กรรมการท่านที่ 5 (คุณคณพล ตรีทรงเกียรติ์)</option>
             </select>
           </div>
 
@@ -1521,6 +1521,31 @@
         const name = JUDGE_NAMES[jId] || '';
         if (!name) return String(jId || '').toUpperCase();
         return includeSlot ? `กรรมการท่านที่ ${num}: ${name}` : name;
+      }
+
+      function getJudgeShortPrintName(jId) {
+        const full = JUDGE_NAMES[jId] || '';
+        if (!full) return '';
+        return full.trim().split(/\s+/)[0] || full;
+      }
+
+      function getJudgePrintLegendText(count = 5) {
+        return Array.from({ length: count }, (_, idx) => {
+          const jId = `judge${idx + 1}`;
+          return `ก.${idx + 1} ${JUDGE_NAMES[jId] || jId}`;
+        }).join(' • ');
+      }
+
+      function buildPrintJudgeTh(jId, widthPct, maxLabel) {
+        const num = String(jId || '').replace('judge', '');
+        const shortName = getJudgeShortPrintName(jId);
+        return `<th style="width:${widthPct};">ก.${num}${shortName ? `<div class="th-sub" style="font-size:8px;font-weight:600;line-height:1.1;">${shortName}</div>` : ''}<div class="th-sub">(${maxLabel})</div></th>`;
+      }
+
+      function buildPrintSignatureCol(jId) {
+        const num = String(jId || '').replace('judge', '');
+        const fullName = JUDGE_NAMES[jId] || '...........................................';
+        return `<div class="sign-col">ลงชื่อ ...........................................<br/>( ${fullName} )<br/><span class="sign-role">กรรมการท่านที่ ${num}</span></div>`;
       }
 
       let adminSelectedJudge = 'judge1';
@@ -4696,33 +4721,13 @@
         const signatureBlock5Html = `
           <div class="signature-block-5">
             <div class="sig-row-3">
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 1</span>
-              </div>
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 2</span>
-              </div>
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 3</span>
-              </div>
+              ${buildPrintSignatureCol('judge1')}
+              ${buildPrintSignatureCol('judge2')}
+              ${buildPrintSignatureCol('judge3')}
             </div>
             <div class="sig-row-2">
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 4</span>
-              </div>
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 5</span>
-              </div>
+              ${buildPrintSignatureCol('judge4')}
+              ${buildPrintSignatureCol('judge5')}
             </div>
           </div>
         `;
@@ -5117,6 +5122,7 @@
               </table>
 
               <div class="section-heading">2. ตารางอ้างอิงคะแนนดิบแยกตามกรรมการทั้ง 5 ท่าน (ก.1 – ก.5 รวมเต็ม ${meta.maxAll5} คะแนน)</div>
+              <div style="font-size:9.5px; color:#334155; margin:-2px 0 6px 2px;"><strong>รายชื่อกรรมการ:</strong> ${escapePrintHtml(getJudgePrintLegendText(5))}</div>
               <table class="${isCompact ? 'table-compact' : ''}">
                 <thead>
                   <tr>
@@ -5124,11 +5130,7 @@
                     <th style="width:7%;">รหัส</th>
                     <th style="width:${t2NameW}%;" class="text-left">ชื่อ - นามสกุล</th>
                     ${showCatCol ? '<th style="width:9%;">หมวด</th>' : ''}
-                    <th style="width:7.5%;">ก.1<div class="th-sub">(${meta.maxPerJudge})</div></th>
-                    <th style="width:7.5%;">ก.2<div class="th-sub">(${meta.maxPerJudge})</div></th>
-                    <th style="width:7.5%;">ก.3<div class="th-sub">(${meta.maxPerJudge})</div></th>
-                    <th style="width:7.5%;">ก.4<div class="th-sub">(${meta.maxPerJudge})</div></th>
-                    <th style="width:7.5%;">ก.5<div class="th-sub">(${meta.maxPerJudge})</div></th>
+                    ${judges.map(jId => buildPrintJudgeTh(jId, '7.5%', meta.maxPerJudge)).join('')}
                     <th style="width:9%;">รวม 5 ก.<div class="th-sub">(เต็ม ${meta.maxAll5})</div></th>
                     <th style="width:8.5%;" class="th-final">รวมสุทธิ<div class="th-sub">(เต็ม ${meta.maxPerJudge})</div></th>
                   </tr>
@@ -5289,6 +5291,7 @@
               </table>
 
               <div class="section-heading">2. ตารางอ้างอิงคะแนนรวม 2 รอบคัดเลือกแยกตามกรรมการ 5 ท่าน (ก.1–ก.5 แต่ละท่านเต็ม 75 คะแนน)</div>
+              <div style="font-size:9.5px; color:#334155; margin:-2px 0 6px 2px;"><strong>รายชื่อกรรมการ:</strong> ${escapePrintHtml(getJudgePrintLegendText(5))}</div>
               <table class="${isCompact ? 'table-compact' : ''}">
                 <thead>
                   <tr>
@@ -5296,11 +5299,7 @@
                     <th style="width:7%;">รหัส</th>
                     <th style="width:${showCatCol ? 24 : 33}%;" class="text-left">ชื่อ - นามสกุล</th>
                     ${showCatCol ? '<th style="width:9%;">หมวด</th>' : ''}
-                    <th style="width:7.5%;">ก.1<div class="th-sub">(75)</div></th>
-                    <th style="width:7.5%;">ก.2<div class="th-sub">(75)</div></th>
-                    <th style="width:7.5%;">ก.3<div class="th-sub">(75)</div></th>
-                    <th style="width:7.5%;">ก.4<div class="th-sub">(75)</div></th>
-                    <th style="width:7.5%;">ก.5<div class="th-sub">(75)</div></th>
+                    ${judges.map(jId => buildPrintJudgeTh(jId, '7.5%', 75)).join('')}
                     <th style="width:9%;">รวม 5 ก.<div class="th-sub">(เต็ม 375)</div></th>
                     <th style="width:8.5%;" class="th-final">เฉลี่ยสุทธิ<div class="th-sub">(เต็ม 75)</div></th>
                   </tr>
@@ -5498,6 +5497,7 @@
                 <strong>รอบคัดเลือก</strong> = ห้องดำ (25×5 = 125) + Grand Opening (50×5 = 250) คัด <strong>4 อันดับแรก</strong> + <strong>อันดับ 1 Popular Vote</strong> ของแต่ละประเภท (เข้ารอบอัตโนมัติ) ➔ รวมเป็น <strong>TOP 5 แยกประเภท</strong> (ประเภทละ 5 คน)
                 • <strong>รอบ Speed</strong> (50×5 = 250) คัด <strong>TOP 3 แยกประเภท</strong> (ประเภทละ 3 คน)
                 • <strong>รอบชิง TOP 3 ตอบคำถาม</strong> (ล้างคะแนนเดิม • 100×5 = 500 ➔ ÷ 5 = <strong>คะแนนสุทธิเต็ม 100</strong> ตัดสินชนะเลิศแต่ละประเภท)
+                <br/><span style="font-size:9.5px; color:#334155;"><strong>รายชื่อกรรมการ:</strong> ${escapePrintHtml(getJudgePrintLegendText(5))}</span>
               </div>
 
               <div class="section-heading">1. ตารางผลการตัดสินชี้ขาดอย่างเป็นทางการ (TOP 5 & TOP 3 ตอบคำถาม แยกตามประเภท)</div>
@@ -5510,11 +5510,7 @@
                     <th style="width:7.5%;">หมวด</th>
                     <th style="width:6.5%;">คัดเลือก<div class="th-sub">(625)</div></th>
                     <th style="width:6.5%;">Speed<div class="th-sub">(250)</div></th>
-                    <th style="width:5.2%;">ก.1<div class="th-sub">(100)</div></th>
-                    <th style="width:5.2%;">ก.2<div class="th-sub">(100)</div></th>
-                    <th style="width:5.2%;">ก.3<div class="th-sub">(100)</div></th>
-                    <th style="width:5.2%;">ก.4<div class="th-sub">(100)</div></th>
-                    <th style="width:5.2%;">ก.5<div class="th-sub">(100)</div></th>
+                    ${judges.map(jId => buildPrintJudgeTh(jId, '5.2%', 100)).join('')}
                     <th style="width:6.8%;">รวมชิง<div class="th-sub">(500)</div></th>
                     <th style="width:7.7%;" class="th-final">เฉลี่ย<div class="th-sub">(100)</div></th>
                     <th style="width:12%;">รางวัลเกียรติยศ</th>
@@ -6488,10 +6484,15 @@
             ? buildSummaryOnePageBlock(rounds, group.contestants, group.showCatTag, group.catKey)
             : rounds.map(rId => buildRoundBlock(rId, getContestantsForRound(group, rId), group.showCatTag, compact, group.catKey)).join('');
 
+          const selectedJudgeDisplay = judgeNum
+            ? getJudgeDisplayName(fillMode)
+            : '';
+          const judgeCountForLegend = isConPage ? 3 : 5;
           const judgeLineHtml = judgeNum
-            ? `<div><strong>กรรมการผู้ตัดสิน:</strong> กรรมการท่านที่ ${judgeNum} <span class="muted">(แสดงคะแนนที่บันทึกไว้ในระบบ)</span></div>
+            ? `<div><strong>กรรมการผู้ตัดสิน:</strong> ${escapePrintHtml(selectedJudgeDisplay)} <span class="muted">(แสดงคะแนนที่บันทึกไว้ในระบบ)</span></div>
                <div><strong>วันที่พิมพ์:</strong> ${escapePrintHtml(printedAt)}</div>`
-            : `<div><strong>กรรมการผู้ตัดสิน:</strong> ....................................................................... (กรรมการท่านที่ ......... )</div>
+            : `<div style="flex:1 1 100%; font-size:10px; color:#334155;"><strong>รายชื่อกรรมการ:</strong> ${escapePrintHtml(getJudgePrintLegendText(judgeCountForLegend))}</div>
+               <div><strong>กรรมการผู้ตัดสิน:</strong> ....................................................................... (กรรมการท่านที่ ......... )</div>
                <div><strong>วันที่:</strong> ........ / ........ / ............</div>`;
 
           const showNotes = !compact || isSummaryMode;
@@ -6516,7 +6517,7 @@
                 </div>
               </header>
 
-              <div class="judge-meta-bar">
+              <div class="judge-meta-bar" style="flex-wrap:wrap; gap:4px 12px;">
                 ${judgeLineHtml}
               </div>
 
@@ -6528,8 +6529,8 @@
                 <div class="sig-row">
                   <div class="sig-col">
                     <div class="sig-line">ลงชื่อ ...........................................................................</div>
-                    <div class="sig-paren">( ........................................................................... )</div>
-                    <div class="sig-role">กรรมการผู้ตัดสิน</div>
+                    <div class="sig-paren">( ${judgeNum ? escapePrintHtml(JUDGE_NAMES[fillMode] || '...........................................................................') : '...........................................................................'} )</div>
+                    <div class="sig-role">${judgeNum ? `กรรมการผู้ตัดสิน ท่านที่ ${judgeNum}` : 'กรรมการผู้ตัดสิน'}</div>
                   </div>
                 </div>
                 <div class="page-foot-meta">
@@ -7338,15 +7339,14 @@
             </table>
 
             <div class="section-heading">2. ตารางอ้างอิงคะแนนดิบแยกตามกรรมการทั้ง 3 ท่าน (ก.1 – ก.3 รวมเต็ม 300 คะแนน)</div>
+            <div style="font-size:9.5px; color:#334155; margin:-2px 0 6px 2px;"><strong>รายชื่อกรรมการ:</strong> ${escapePrintHtml(getJudgePrintLegendText(3))}</div>
             <table>
               <thead>
                 <tr>
                   <th style="width:6%;">อันดับ</th>
                   <th style="width:7%;">รหัส</th>
                   <th style="width:37%;" class="text-left">ชื่อ - นามสกุล</th>
-                  <th style="width:9%;">ก.1<div class="th-sub">(100)</div></th>
-                  <th style="width:9%;">ก.2<div class="th-sub">(100)</div></th>
-                  <th style="width:9%;">ก.3<div class="th-sub">(100)</div></th>
+                  ${conJudges.map(jId => buildPrintJudgeTh(jId, '9%', 100)).join('')}
                   <th style="width:11%;">รวม 3 ก.<div class="th-sub">(เต็ม 300)</div></th>
                   <th style="width:12%;" class="th-final">รวมสุทธิ<div class="th-sub">(เต็ม 100)</div></th>
                 </tr>
@@ -7357,21 +7357,7 @@
             </table>
 
             <div class="signature-box">
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 1</span>
-              </div>
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 2</span>
-              </div>
-              <div class="sign-col">
-                ลงชื่อ ...........................................<br/>
-                ( ........................................... )<br/>
-                <span class="sign-role">กรรมการท่านที่ 3</span>
-              </div>
+              ${conJudges.map(jId => buildPrintSignatureCol(jId)).join('')}
             </div>
 
             <div class="page-foot-meta">
