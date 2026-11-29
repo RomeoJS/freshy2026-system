@@ -5,6 +5,7 @@ const path = require('path');
 const excelJS = require('exceljs');
 const multer = require('multer');
 const fs = require('fs');
+const os = require('os');
 
 const app = express();
 const port = 3000;
@@ -1269,4 +1270,31 @@ app.get('/api/export', async (req, res) => {
 process.on('uncaughtException', (err) => console.error('⚠️ Uncaught Exception:', err.message));
 process.on('unhandledRejection', (reason) => console.error('⚠️ Unhandled Rejection:', reason));
 
-app.listen(port, () => console.log(`🚀 Server RMUTK FRESHY 2026 is running on port ${port}!`));
+function getLocalNetworkUrls(listenPort) {
+    const nets = os.networkInterfaces();
+    const lanList = [];
+    for (const [ifaceName, addrs] of Object.entries(nets)) {
+        for (const info of addrs || []) {
+            if (info.family === 'IPv4' && !info.internal) {
+                lanList.push({ ifaceName, url: `http://${info.address}:${listenPort}` });
+            }
+        }
+    }
+    const priority = (name) => (/wi-?fi|wlan|ethernet/i.test(name) ? 0 : (/vpn|tailscale|radmin|hamachi|virtual|vmware|vbox/i.test(name) ? 2 : 1));
+    lanList.sort((a, b) => priority(a.ifaceName) - priority(b.ifaceName));
+    return lanList;
+}
+
+app.listen(port, '0.0.0.0', () => {
+    console.log(`🚀 Server RMUTK FRESHY 2026 is running on port ${port}!`);
+    console.log(`   ➜ Local:   http://localhost:${port}`);
+    const lanUrls = getLocalNetworkUrls(port);
+    if (lanUrls.length === 0) {
+        console.log('   ➜ Network: (ไม่พบ IP วง LAN/Wi-Fi)');
+    } else {
+        lanUrls.forEach(({ ifaceName, url }) => {
+            console.log(`   ➜ ${ifaceName}: ${url}`);
+        });
+        console.log(`   📺 จอเวที:  ${lanUrls[0].url}/live-popular`);
+    }
+});
