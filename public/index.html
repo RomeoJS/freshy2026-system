@@ -2808,7 +2808,7 @@
                     </div>
 
                     ${isResigned ? '<div class="absolute top-2 left-2 bg-rose-600 border border-rose-300 text-white font-bold text-xs px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 z-10 pointer-events-none"><i class="fas fa-ban"></i> สละสิทธิ์</div>' : ''}
-                    ${!isResigned ? `<div id="draft-badge-${cId}" class="${hasDraft ? '' : 'hidden '}absolute top-2 left-2 bg-amber-400 border border-amber-200 text-[#111FA2] font-extrabold text-[11px] px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 z-10 pointer-events-none"><i class="fas fa-pen"></i> ยังไม่บันทึก</div>` : ''}
+                    ${!isResigned ? `<div id="draft-badge-${cId}" class="${hasDraft ? '' : 'hidden '}absolute bottom-2 right-2 bg-amber-400 border border-amber-200 text-[#111FA2] font-extrabold text-[11px] px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 z-10 pointer-events-none"><i class="fas fa-pen"></i> ยังไม่บันทึก</div>` : ''}
                     ${hasVoted && !isResigned ? '<div class="absolute top-2 right-2 bg-emerald-600 border border-emerald-300 text-white font-bold text-xs px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 z-10 pointer-events-none"><i class="fas fa-check-circle"></i> บันทึกแล้ว</div>' : ''}
 
                     <!-- Hover Overlay & Tooltip Hint -->
