@@ -819,7 +819,7 @@ async function calculateSummary() {
             const rounds = {};
             let preTotal = 0;
 
-            // 1. รอบห้องดำ (5 กรรมการ รวมเต็ม 125)
+            // 1. รอบห้องดำ (5 กรรมการ รวมเต็ม 200)
             rounds.blackroom = { judges: {}, total: 0 };
             judges.forEach(jId => {
                 const rec = contestantScores.find(s => s.judge_id === jId && s.round_id === 'blackroom');
@@ -829,7 +829,7 @@ async function calculateSummary() {
                 preTotal += score;
             });
 
-            // 2. รอบ Grand Opening (5 กรรมการ รวมเต็ม 250)
+            // 2. รอบ Grand Opening (5 กรรมการ รวมเต็ม 200)
             rounds.grand = { judges: {}, total: 0 };
             judges.forEach(jId => {
                 const rec = contestantScores.find(s => s.judge_id === jId && s.round_id === 'grand');
@@ -1056,8 +1056,8 @@ async function calculateSummary() {
     }
 
     // สรุปผลรอบชุดธีม (ชุด THEME) แยก 3 หมวด: Miss, Mister และ LGBTQ+ (Miss Queen + Miss Con + Miss Jumbo)
-    // เกณฑ์: 1. ตรงตามธีมงาน (20) | 2. บุคลิกภาพ/มั่นใจ (10) | 3. ความสวยงามของเครื่องแต่งกาย (10) | 4. หน้าตา/ผิวพรรณ/รูปร่าง/สัดส่วน (10) = เต็ม 50
-    // คำนวณ: นำคะแนนแต่ละเกณฑ์จากกรรมการทั้ง 5 ท่านมารวมกันแล้วหาร 5 จากนั้นรวมเป็นคะแนนสุทธิเต็ม 50
+    // เกณฑ์: 1. ตรงตามธีมงาน (10) | 2. บุคลิกภาพ/มั่นใจ (10) | 3. ความสวยงามของเครื่องแต่งกาย (10) | 4. หน้าตา/ผิวพรรณ/รูปร่าง/สัดส่วน (10) = เต็ม 40
+    // คำนวณ: นำคะแนนแต่ละเกณฑ์จากกรรมการทั้ง 5 ท่านมารวมกันแล้วหาร 5 จากนั้นรวมเป็นคะแนนสุทธิเต็ม 40
     const THEME_GROUPS = [
         { key: 'miss', name: 'Miss', cats: ['miss'] },
         { key: 'mister', name: 'Mister', cats: ['mister'] },
@@ -1270,15 +1270,15 @@ app.post('/api/admin/simulate-scores', async (req, res) => {
         for (const c of activeContestants) {
             let preSum = 0;
             for (const jId of judges) {
-                const b1 = randInt(6, 10), b2 = randInt(3, 5), b3 = randInt(3, 5), b4 = randInt(3, 5);
+                const b1 = randInt(6, 10), b2 = randInt(6, 10), b3 = randInt(6, 10), b4 = randInt(6, 10);
                 preSum += (b1 + b2 + b3 + b4);
                 pushRow(jId, c.id, 'blackroom', b1, b2, b3, b4, 0, 0);
 
-                const g1 = randInt(12, 20), g2 = randInt(6, 10), g3 = randInt(6, 10), g4 = randInt(6, 10);
+                const g1 = randInt(6, 10), g2 = randInt(6, 10), g3 = randInt(6, 10), g4 = randInt(6, 10);
                 preSum += (g1 + g2 + g3 + g4);
                 pushRow(jId, c.id, 'grand', g1, g2, g3, g4, 0, 0);
 
-                const t1 = randInt(12, 20), t2 = randInt(6, 10), t3 = randInt(6, 10), t4 = randInt(6, 10);
+                const t1 = randInt(6, 10), t2 = randInt(6, 10), t3 = randInt(6, 10), t4 = randInt(6, 10);
                 pushRow(jId, c.id, 'theme', t1, t2, t3, t4, 0, 0);
             }
             preTotalMap.set(c.id, preSum);
@@ -1336,7 +1336,7 @@ app.post('/api/admin/simulate-scores', async (req, res) => {
         const speedRows = [];
         for (const f of (midSummary.top5 || [])) {
             for (const jId of judges) {
-                const s1 = randInt(6, 10), s2 = randInt(12, 20), s3 = randInt(6, 10), s4 = randInt(6, 10);
+                const s1 = randInt(6, 10), s2 = randInt(6, 10), s3 = randInt(6, 10), s4 = randInt(6, 10);
                 const total = s1 + s2 + s3 + s4;
                 speedRows.push([jId, f.id, 'speed', s1, s2, s3, s4, 0, 0, total]);
             }
