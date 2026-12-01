@@ -272,7 +272,8 @@ async function initDB() {
                 )
             `);
 
-            // ย้ายคะแนนทั้งหมดของ Miss Congeniality ที่อาจเคยบันทึกค้างใน round_id='blackroom' ไปเก็บแยกที่ round_id='congeniality'
+            // ย้ายเฉพาะคะแนน "รอบความสามารถพิเศษ (เกณฑ์ 5 ข้อ เต็ม 100)" ของ Miss Congeniality ที่อาจเคยบันทึกค้างใน round_id='blackroom' ไปเก็บแยกที่ round_id='congeniality'
+            // ห้ามย้ายคะแนนรอบห้องดำจริง (เกณฑ์ 4 ข้อ เต็ม 40, score_c5 = 0)
             try {
                 await connection.execute(`
                     INSERT IGNORE INTO scores (judge_id, contestant_id, round_id, score_c1, score_c2, score_c3, score_c4, score_c5, score_c6, total_score, updated_at)
@@ -281,12 +282,14 @@ async function initDB() {
                     INNER JOIN contestants c ON c.id = s.contestant_id
                     WHERE c.category = 'congeniality'
                       AND s.round_id = 'blackroom'
+                      AND (s.score_c5 > 0 OR s.total_score > 40)
                 `);
                 await connection.execute(`
                     DELETE s FROM scores s
                     INNER JOIN contestants c ON c.id = s.contestant_id
                     WHERE c.category = 'congeniality'
                       AND s.round_id = 'blackroom'
+                      AND (s.score_c5 > 0 OR s.total_score > 40)
                 `);
             } catch (migErr) {
                 console.warn('⚠️ Miss Con legacy score cleanup note:', migErr.message);

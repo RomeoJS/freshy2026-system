@@ -1697,7 +1697,7 @@
       ];
 
       function isLegacyConTalentBlackroomRec(rec) {
-        return !!(rec && rec.round_id === 'blackroom' && ((rec.score_c5 || 0) > 0 || (rec.total_score || 0) > 25));
+        return !!(rec && rec.round_id === 'blackroom' && ((rec.score_c5 || 0) > 0 || (rec.total_score || 0) > 40));
       }
 
       function getMissConTalentRecord(judgeId, contestantId) {
